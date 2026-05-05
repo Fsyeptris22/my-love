@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Secret Memories 💖</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom, #ffe4ec, #fff0f5);
+  text-align: center;
+}
+
+/* halaman */
+.page { display: none; }
+.active { display: block; }
+
+/* HOME */
+.lock {
+  font-size: 80px;
+  margin-top: 100px;
+  cursor: pointer;
+}
+
+/* ===== GALLERY (KECIL BANGET & IMUT) ===== */
+.gallery {
+  max-width: 700px;
+  margin: auto;
+  column-count: 3;
+  column-gap: 12px;
+  padding: 10px;
+}
+
+.photo {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px rgba(255,150,180,0.25);
+  transition: 0.3s;
+}
+
+/* tape */
+.photo::before {
+  content: "";
+  width: 30px;
+  height: 10px;
+  background: #ffd6e0;
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-5deg);
+  border-radius: 3px;
+}
+
+.photo img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* hover */
+.photo:hover {
+  transform: scale(1.08) rotate(1deg);
+  cursor: pointer;
+}
+
+/* NOTES */
+.notes {
+  background: white;
+  margin: 30px auto;
+  padding: 20px;
+  width: 80%;
+  max-width: 500px;
+  border-radius: 15px;
+}
+
+textarea {
+  width: 100%;
+  height: 120px;
+  border-radius: 10px;
+  border: 1px solid pink;
+  padding: 10px;
+}
+
+/* BUTTON */
+button {
+  margin: 10px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  background: #ff9eb5;
+  color: white;
+  cursor: pointer;
+}
+
+/* GIF BEAR */
+.bear {
+  margin-top: 20px;
+}
+
+.bear img {
+  width: 150px;
+}
+
+/* HEART */
+.heart {
+  position: fixed;
+  bottom: -50px;
+  font-size: 20px;
+  color: #ff9eb5;
+  animation: floatUp linear;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-800px);
+    opacity: 0;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="lock" onclick="showLogin()">🔒</div>
+  <div id="loginBox" style="display:none;">
+    <input type="password" id="passwordInput" placeholder="Password">
+    <br>
+    <button onclick="checkPassword()">Buka 💖</button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div id="galleryPage" class="page">
+  <h2>📸 Our Cute Scrapbook</h2>
+  <input type="file" id="upload" multiple accept="image/*">
+  <p style="font-size:12px;color:#999;">Klik foto untuk hapus 🗑️</p>
+
+  <div class="gallery" id="gallery"></div>
+
+  <button onclick="goToNotes()">Next ➡️</button>
+  <button onclick="lockApp()">🔒 Kunci</button>
+</div>
+
+<!-- NOTES -->
+<div id="notesPage" class="page">
+  <h2>💌 Notes</h2>
+
+  <div class="notes">
+    <textarea id="noteInput"></textarea>
+    <br>
+    <button onclick="saveNote()">Simpan</button>
+  </div>
+
+  <!-- 🐻 GIF BERUANG -->
+  <div class="bear">
+    <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif">
+  </div>
+
+  <button onclick="goToGallery()">⬅️ Back</button>
+  <button onclick="lockApp()">🔒 Kunci</button>
+</div>
+
+<script>
+// PASSWORD
+const PASSWORD = "17082023";
+
+// NAV
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showLogin(){
+  document.getElementById("loginBox").style.display="block";
+}
+
+function checkPassword(){
+  const val=document.getElementById("passwordInput").value;
+  if(val===PASSWORD){
+    showPage("galleryPage");
+  }else alert("Salah 😢");
+}
+
+function lockApp(){ showPage("home"); }
+function goToNotes(){ showPage("notesPage"); }
+function goToGallery(){ showPage("galleryPage"); }
+
+// UPLOAD
+document.getElementById("upload").addEventListener("change",function(){
+  const files=this.files;
+  for(let file of files){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      saveImage(e.target.result);
+      displayImage(e.target.result);
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+// SAVE
+function saveImage(img){
+  let arr=JSON.parse(localStorage.getItem("photos"))||[];
+  arr.push(img);
+  localStorage.setItem("photos",JSON.stringify(arr));
+}
+
+// DISPLAY
+function displayImage(src){
+  const gallery=document.getElementById("gallery");
+
+  const div=document.createElement("div");
+  div.className="photo";
+
+  const img=document.createElement("img");
+  img.src=src;
+
+  const rotate=(Math.random()*6-3);
+  div.style.transform=`rotate(${rotate}deg)`;
+
+  div.onclick=function(){
+    if(confirm("Hapus foto ini? 🗑️")){
+      deleteImage(src);
+      div.remove();
+    }
+  }
+
+  div.appendChild(img);
+  gallery.appendChild(div);
+}
+
+// DELETE
+function deleteImage(src){
+  let arr=JSON.parse(localStorage.getItem("photos"))||[];
+  arr=arr.filter(i=>i!==src);
+  localStorage.setItem("photos",JSON.stringify(arr));
+}
+
+// LOAD
+function loadImages(){
+  let arr=JSON.parse(localStorage.getItem("photos"))||[];
+  arr.forEach(i=>displayImage(i));
+}
+
+// NOTES
+function saveNote(){
+  localStorage.setItem("note",document.getElementById("noteInput").value);
+  alert("Tersimpan 💖");
+}
+
+function loadNote(){
+  const n=localStorage.getItem("note");
+  if(n) document.getElementById("noteInput").value=n;
+}
+
+// HEART
+function createHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💗";
+  h.style.left=Math.random()*window.innerWidth+"px";
+  h.style.animationDuration=(3+Math.random()*2)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+}
+setInterval(createHeart,300);
+
+// INIT
+window.onload=function(){
+  loadImages();
+  loadNote();
+}
+</script>
+
+</body>
+</html>
